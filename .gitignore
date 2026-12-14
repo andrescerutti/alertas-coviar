@@ -3,3 +3,8 @@ data/
 node_modules/
 .env
 .claude/
+maqueta/datos/
+maqueta/vendor/
+maqueta/lib.js
+avisos/datos/
+.wrangler/

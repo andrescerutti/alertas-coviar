@@ -48,6 +48,10 @@ jobs:
         run: node src/calibrar.js --si-vencida --previo "$SITIO"
       - name: Armar el sitio
         run: node src/publicar.js
+      - name: Datos detallados para la app (si falla, el sitio de alertas se publica igual)
+        continue-on-error: true
+        timeout-minutes: 15
+        run: node maqueta/armar-datos.mjs dist/data/maqueta
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
