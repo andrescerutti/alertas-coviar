@@ -14,5 +14,11 @@
     "publicar": "node src/publicar.js",
     "retro": "node src/retro.js",
     "start": "node src/servidor.js"
+  },
+  "dependencies": {
+    "web-push": "^3.6.7"
+  },
+  "devDependencies": {
+    "wrangler": "^4.173.1"
   }
 }

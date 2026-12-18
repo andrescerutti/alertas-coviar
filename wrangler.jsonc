@@ -1,0 +1,12 @@
+{
+  "name": "clima-estaciones",
+  "main": "avisos/worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": "maqueta", "binding": "ASSETS", "run_worker_first": ["/api/*", "/datos/*"] },
+  "kv_namespaces": [{ "binding": "AVISOS", "id": "43bf97839a1d4d6a916c8ce7b08fdafb" }],
+  "triggers": { "crons": [] },
+  "durable_objects": { "bindings": [{ "name": "RELOJ", "class_name": "Reloj" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Reloj"] }],
+  "observability": { "enabled": true }
+}

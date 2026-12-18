@@ -84,3 +84,20 @@ Supuestos a confirmar con el equipo agronómico de COVIAR:
 - Umbrales por escrito y con fuente, de COVIAR.
 - Padrón de destinatarios de la zona piloto.
 - Confirmar con TechMex el umbral de batería baja (hoy 6,2 V, deducido de la propia red).
+
+## Maqueta de la app (reemplazo de Pegasus Mobile)
+
+`maqueta/` es una maqueta navegable pensada para el celular, con una foto de datos reales de todos los sensores.
+Relevamiento de la app actual: `docs/relevamiento-pegasus-mobile.md`.
+
+```bash
+npm start                       # una vez, para que exista dist/
+node maqueta/armar-datos.mjs    # foto de datos (maqueta/datos/, fuera de git)
+npx wrangler dev --port 8021    # maqueta + API de avisos en local
+npx wrangler deploy             # publica en Cloudflare (Worker clima-estaciones, KV para las suscripciones)
+```
+
+### Actualización horaria
+La tarea programada de GitHub (`17 * * * *`) se atrasa horas. Para que corra cada hora hay un disparador en la Mac
+(`operacion/disparar-actualizacion.sh`, agente `local.andres.clima-actualizar`, cada 3600 s) que llama a
+`gh workflow run`. Solo funciona con la Mac encendida; lo definitivo es llamarlo desde un servidor siempre prendido.
