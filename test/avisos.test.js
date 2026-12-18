@@ -35,3 +35,9 @@ test('no repite el aviso dentro del mismo episodio y vuelve a avisar en uno nuev
   assert.equal(avisosPendientes(subs, [estacion(10, 'alerta', '2026-12-16')], enviados).length, 0);
   assert.equal(avisosPendientes(subs, [estacion(10, 'alerta', '2026-12-20')], enviados).length, 1);
 });
+
+test('rechaza claves que web-push no puede usar y puertos distintos de 443', () => {
+  const malas = [{ p256dh: 'B'.repeat(40), auth: 'a'.repeat(22) }, { p256dh: 'A'.repeat(87), auth: 'a'.repeat(22) }, { p256dh: 'B'.repeat(87), auth: 'a'.repeat(40) }];
+  for (const keys of malas) assert.throws(() => validarSuscripcion({ suscripcion: sub({ keys }), estacion: 10 }, ids), /claves/);
+  assert.throws(() => validarSuscripcion({ suscripcion: sub({ endpoint: 'https://fcm.googleapis.com:8443/x' }), estacion: 10 }, ids), /endpoint/);
+});

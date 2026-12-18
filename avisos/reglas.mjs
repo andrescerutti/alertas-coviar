@@ -3,10 +3,21 @@ const SERVICIOS = [/^fcm\.googleapis\.com$/, /^updates\.push\.services\.mozilla\
 const DIAS_MISMO_EPISODIO = 3; // igual que el agrupado de episodios del motor
 const BASE64URL = /^[A-Za-z0-9_-]{16,200}={0,2}$/;
 
+// web-push exige una clave pública P-256 sin comprimir (65 bytes, empieza con 0x04) y un secreto de 16 bytes.
+const bytesDe = (b64) => Uint8Array.from(atob(b64.replace(/-/g, '+').replace(/_/g, '/').replace(/=+$/, '')), (c) => c.charCodeAt(0));
+function clavesBien(p256dh, auth) {
+  try {
+    const k = bytesDe(p256dh);
+    return k.length === 65 && k[0] === 4 && bytesDe(auth).length === 16;
+  } catch {
+    return false;
+  }
+}
+
 export function endpointValido(endpoint) {
   try {
     const url = new URL(endpoint);
-    return url.protocol === 'https:' && endpoint.length < 1000 && SERVICIOS.some((re) => re.test(url.hostname));
+    return url.protocol === 'https:' && (url.port === '' || url.port === '443') && endpoint.length < 1000 && SERVICIOS.some((re) => re.test(url.hostname));
   } catch {
     return false;
   }
@@ -17,7 +28,7 @@ export function validarSuscripcion(cuerpo, idsConocidos) {
   const { suscripcion, estacion } = cuerpo ?? {};
   if (!endpointValido(suscripcion?.endpoint)) throw new Error('endpoint no permitido');
   const { p256dh, auth } = suscripcion.keys ?? {};
-  if (!BASE64URL.test(p256dh ?? '') || !BASE64URL.test(auth ?? '')) throw new Error('claves de suscripción inválidas');
+  if (!BASE64URL.test(p256dh ?? '') || !BASE64URL.test(auth ?? '') || !clavesBien(p256dh, auth)) throw new Error('claves de suscripción inválidas');
   if (!idsConocidos.has(estacion)) throw new Error('estación desconocida');
   return { suscripcion: { endpoint: suscripcion.endpoint, keys: { p256dh, auth } }, estacion };
 }

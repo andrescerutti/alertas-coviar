@@ -58,7 +58,14 @@ async function revisarTodas(env) {
   const red = await estadoDeLaRed();
   for (const clave of claves) {
     const registro = await base.almacen.get(clave);
-    if (registro) await avisar(base, clave, registro, red);
+    if (!registro) continue;
+    try {
+      await avisar(base, clave, registro, red);
+    } catch (error) {
+      // Una suscripción defectuosa no puede frenar al resto; si sus claves no sirven, nunca va a funcionar: se da de baja.
+      console.error(`Falló el aviso de ${clave}: ${error.message}`);
+      if (/key|auth|p256dh/i.test(error.message)) await base.almacen.delete(clave);
+    }
   }
 }
 
